@@ -49,34 +49,36 @@ Mobile Computing, 2005]}}
 \section{Introduction}\label{sec:intro}
 % ==========================================================================
 
-Les r\'{e}seaux sans fil ad~hoc sont constitu\'{e}s de n\oe{}uds mobiles qui communiquent
-par radio sans aucune infrastructure fixe. L'une des t\^{a}ches fondamentales
-dans ce type de r\'{e}seau est la construction d'un \emph{backbone virtuel} : un
-sous-ensemble restreint de n\oe{}uds par lequel l'ensemble des autres n\oe{}uds peuvent
-acheminer leurs messages. Sur le plan formel, cela revient \`{a} calculer un
-\emph{Connected Dominating Set} (CDS) dans le graphe de communication sous-jacent.
+Dans les r\'{e}seaux sans fil ad~hoc, des n\oe{}uds mobiles \'{e}changent des donn\'{e}es par
+radio sans recourir \`{a} une infrastructure fixe. Pour acheminer efficacement les
+messages, on cherche \`{a} identifier un \emph{backbone virtuel} : un petit
+sous-ensemble de n\oe{}uds responsable du routage pour l'ensemble des autres. D'un
+point de vue algorithmique, cette notion se formalise par le concept de
+\emph{Connected Dominating Set} (CDS) dans le graphe de communication.
 
-La topologie d'un r\'{e}seau sans fil est classiquement mod\'{e}lis\'{e}e par un
-\emph{Unit Disk Graph} (UDG) : chaque n\oe{}ud est un point du plan, et deux n\oe{}uds
-sont voisins si et seulement si leur distance euclidienne est inf\'{e}rieure ou
-\'{e}gale \`{a}~$1$ (apr\`{e}s normalisation de la port\'{e}e de transmission). La
-recherche d'un CDS de taille minimale est NP-difficile, y compris sur les
-UDGs~\cite{clark1990}, ce qui motive le d\'{e}veloppement d'algorithmes
-d'approximation efficaces.
+La structure d'un r\'{e}seau sans fil est habituellement repr\'{e}sent\'{e}e par un
+\emph{Unit Disk Graph} (UDG), dans lequel chaque n\oe{}ud correspond \`{a} un point du
+plan euclidien et deux n\oe{}uds sont reli\'{e}s d\`{e}s que leur distance est au plus
+\'{e}gale \`{a}~$1$ (apr\`{e}s normalisation de la port\'{e}e). Trouver un CDS de taille
+minimale est un probl\`{e}me NP-difficile, m\^{e}me restreint aux UDGs~\cite{clark1990},
+ce qui justifie le recours \`{a} des m\'{e}thodes d'approximation.
 
-Li~et~al.~\cite{li2005} proposent un algorithme glouton en deux phases qui
-consiste d'abord \`{a} calculer un dominating set, puis \`{a} le connecter au moyen de
-techniques inspir\'{e}es des arbres de Steiner. Cette approche offre un rapport
-d'approximation prouvable et s'ex\'{e}cute en temps polynomial.
-Le pr\'{e}sent rapport est organis\'{e} de la mani\`{e}re suivante.
-La section~\ref{sec:problem} formalise le probl\`{e}me et introduit les structures
-de donn\'{e}es pertinentes.
-La section~\ref{sec:algorithms} pr\'{e}sente et analyse les algorithmes de
-Li~et~al.
-La section~\ref{sec:implementation} d\'{e}crit notre mise en \oe{}uvre.
-La section~\ref{sec:experiments} rend compte de l'\'{e}valuation exp\'{e}rimentale.
-La section~\ref{sec:discussion} propose une discussion critique, et
-la section~\ref{sec:conclusion} conclut.
+L'approche de Li~et~al.~\cite{li2005} repose sur un sch\'{e}ma glouton \`{a} deux
+\'{e}tapes : une premi\`{e}re phase construit un dominating set, tandis qu'une seconde
+phase relie ses composantes gr\^{a}ce \`{a} des n\oe{}uds de Steiner. Cette strat\'{e}gie
+produit un CDS avec une garantie d'approximation prouvable, tout en s'ex\'{e}cutant
+en temps polynomial.
+Le document est structur\'{e} de fa\c{c}on progressive.
+La section~\ref{sec:problem} pr\'{e}cise le cadre formel du probl\`{e}me et les
+structures de donn\'{e}es retenues.
+La section~\ref{sec:algorithms} expose ensuite l'approche de Li~et~al. et ses
+garanties.
+La section~\ref{sec:implementation} pr\'{e}sente les choix d'impl\'{e}mentation et les
+aspects de reproductibilit\'{e}.
+La section~\ref{sec:experiments} d\'{e}taille le protocole exp\'{e}rimental et les
+r\'{e}sultats obtenus.
+La section~\ref{sec:discussion} en propose une lecture critique, avant la
+synth\`{e}se finale donn\'{e}e en section~\ref{sec:conclusion}.
 
 % ==========================================================================
 \section{D\'{e}finition du Probl\`{e}me et Structures de Donn\'{e}es}\label{sec:problem}
@@ -90,10 +92,11 @@ le \emph{Unit Disk Graph} $G = (V, E)$ admet une ar\^{e}te $(v_i, v_j) \in E$
 si et seulement si $\|v_i - v_j\|_2 \leq 1$.
 \end{definition}
 
-Les UDGs mod\'{e}lisent des r\'{e}seaux sans fil id\'{e}alis\'{e}s dans lesquels chaque n\oe{}ud
-poss\`{e}de la m\^{e}me port\'{e}e de transmission. Ils forment une sous-classe des
-graphes d'intersection g\'{e}om\'{e}trique et poss\`{e}dent des propri\'{e}t\'{e}s structurelles
-particuli\`{e}res qui ne se retrouvent pas dans les graphes g\'{e}n\'{e}raux.
+Les UDGs constituent un mod\`{e}le id\'{e}alis\'{e} pour les r\'{e}seaux sans fil homog\`{e}nes,
+o\`{u} tous les n\oe{}uds partagent la m\^{e}me port\'{e}e d'\'{e}mission. En tant que
+sous-classe des graphes d'intersection g\'{e}om\'{e}trique, ils pr\'{e}sentent des
+caract\'{e}ristiques structurelles sp\'{e}cifiques --- notamment une densit\'{e} locale
+born\'{e}e --- qui sont absentes des graphes g\'{e}n\'{e}raux.
 
 \subsection{Dominating Set et Connected Dominating Set}
 
@@ -108,14 +111,15 @@ Un dominating set $D$ est dit \emph{Connected Dominating Set} (CDS) si
 le sous-graphe de~$G$ induit par~$D$ est connexe.
 \end{definition}
 
-Le probl\`{e}me \textsc{Minimum Connected Dominating Set} (MCDS) consiste \`{a} trouver
-un CDS de cardinalit\'{e} minimale. Ce probl\`{e}me est NP-difficile sur les graphes
-g\'{e}n\'{e}raux~\cite{garey1979} et reste NP-difficile sur les UDGs~\cite{clark1990}.
+Le probl\`{e}me \textsc{Minimum Connected Dominating Set} (MCDS) vise \`{a} d\'{e}terminer
+un CDS dont la cardinalit\'{e} est aussi faible que possible. Sa complexit\'{e} NP est
+\'{e}tablie pour les graphes g\'{e}n\'{e}raux~\cite{garey1979} et se maintient sur les
+UDGs~\cite{clark1990}.
 
 \subsection{Structures de Donn\'{e}es}
 
-Les algorithmes de Li~et~al.\ s'appuient sur les structures de donn\'{e}es
-suivantes :
+La mise en \oe{}uvre des algorithmes de Li~et~al.\ requiert les structures de
+donn\'{e}es suivantes :
 
 \begin{itemize}[nosep]
   \item \textbf{Listes d'adjacence} pour le UDG $G$, stock\'{e}es en espace
@@ -141,58 +145,69 @@ construction d'un CDS.
 
 \subsection{Phase 1 : Construction Gloutonne d'un Dominating Set}
 
-La premi\`{e}re phase consiste \`{a} construire un dominating set~$D$ de fa\c{c}on
-gloutonne. L'id\'{e}e centrale est de s\'{e}lectionner it\'{e}rativement le sommet qui
-couvre le plus grand nombre de voisins encore non couverts.
+La Phase~1 a pour objectif de produire un dominating set~$D$ par une heuristique
+gloutonne. \`{A} chaque it\'{e}ration, on choisit le sommet dont l'ajout permet de
+couvrir le plus grand nombre de voisins encore non s\'{e}lectionn\'{e}s.
 
 \begin{algorithm}[H]
-\caption{Phase 1 -- Dominating Set Glouton}\label{alg:phase1}
+\caption{Phase 1 -- Dominating Set Glouton (avec max-heap)}\label{alg:phase1}
 \begin{algorithmic}[1]
-\REQUIRE Graphe $G = (V, E)$
+\REQUIRE Graphe $G = (V, E)$, liste d'adjacence $\text{adj}[\cdot]$
 \ENSURE Dominating set $D$
-\STATE Marquer tous les sommets comme \textit{blanc}
-\STATE $D \leftarrow \emptyset$
-\WHILE{il existe des sommets \textit{blancs}}
-      \STATE S\'{e}lectionner le sommet $v$ maximisant le nombre de voisins \textit{blancs}
-      \STATE $D \leftarrow D \cup \{v\}$
-      \STATE Marquer $v$ et tous ses voisins \textit{blancs} comme \textit{noirs}
+\STATE $D \leftarrow \emptyset$ ;\ \ $\text{couleur}[v] \leftarrow \text{BLANC}\ \forall v$
+\STATE Construire un max-heap $H$ avec cl\'{e} $= |\{u \in \text{adj}[v] : \text{couleur}[u] = \text{BLANC}\}|$
+\WHILE{$H$ n'est pas vide et la cl\'{e} maximale $> 0$}
+      \STATE $v \leftarrow \text{ExtractMax}(H)$
+      \STATE $D \leftarrow D \cup \{v\}$ ;\ \ $\text{couleur}[v] \leftarrow \text{GRIS}$
+      \FOR{chaque $u \in \text{adj}[v]$ tel que $\text{couleur}[u] = \text{BLANC}$}
+            \STATE $\text{couleur}[u] \leftarrow \text{NOIR}$
+            \FOR{chaque $w \in \text{adj}[u]$}
+                  \STATE D\'{e}cr\'{e}menter la cl\'{e} de $w$ dans $H$ de $1$
+      \ENDFOR
+  \ENDFOR
 \ENDWHILE
 \RETURN $D$
 \end{algorithmic}
 \end{algorithm}
 
-Il s'agit essentiellement de l'algorithme glouton classique pour le
-\textsc{Minimum Dominating Set}, qui garantit une approximation en
-$O(\ln \Delta)$ sur les graphes g\'{e}n\'{e}raux, o\`{u} $\Delta$ d\'{e}signe le degr\'{e}
-maximal. Sur les UDGs, dont les propri\'{e}t\'{e}s de densit\'{e} born\'{e}e sont
-exploitables, des bornes plus fines peuvent \^{e}tre obtenues.
+Cet algorithme prolonge l'heuristique gloutonne standard pour le
+\textsc{Minimum Dominating Set}, dont le rapport d'approximation est
+$O(\ln \Delta)$ sur les graphes g\'{e}n\'{e}raux ($\Delta$ d\'{e}signant le degr\'{e}
+maximum). La structure g\'{e}om\'{e}trique des UDGs --- avec leur densit\'{e} locale
+born\'{e}e --- permet d'affiner ces bornes.
 
 \subsection{Phase 2 : Connexion de l'Ensemble Dominant}
 
-Le dominating set~$D$ issu de la Phase~1 n'est pas n\'{e}cessairement connexe.
-La Phase~2 ajoute des \emph{n\oe{}uds de Steiner} pour relier les composantes
-de $G[D]$.
+La Phase~1 ne garantit pas la connexit\'{e} de l'ensemble dominant~$D$ qu'elle
+restitue. La Phase~2 a donc pour charge d'ins\'{e}rer des \emph{n\oe{}uds de Steiner}
+qui relient les diff\'{e}rentes composantes de $G[D]$.
 
 \begin{algorithm}[H]
-\caption{Phase 2 -- Connexion via N\oe{}uds de Steiner}\label{alg:phase2}
+\caption{Phase 2 -- Connexion par Arbre de Steiner (avec Union-Find)}\label{alg:phase2}
 \begin{algorithmic}[1]
 \REQUIRE Graphe $G = (V, E)$, Dominating set $D$
-\ENSURE Connected Dominating Set $C \supseteq D$
-\STATE Construire le sous-graphe $G[D]$
-\STATE Calculer les composantes connexes $\{C_1, C_2, \ldots, C_k\}$ de $G[D]$
-\STATE Construire un graphe auxiliaire $H$ sur les composantes, dont les ar\^{e}tes
-      repr\'{e}sentent les plus courts chemins dans $G$ entre composantes distinctes
-\STATE Calculer un arbre de Steiner $T$ de $H$ reliant toutes les composantes
-\STATE Ajouter \`{a} $D$ tous les sommets interm\'{e}diaires (n'appartenant pas \`{a} $D$)
-      sur les chemins de $T$
+\ENSURE Connected Dominating Set $C$
+\STATE Initialiser Union-Find $\mathcal{U}$ avec les sommets de $D$
+\STATE Calculer les composantes connexes de $G[D]$ \`{a} l'aide de $\mathcal{U}$
+\STATE Poser $k \leftarrow$ nombre de composantes
+\WHILE{$k > 1$}
+      \STATE Pour chaque composante $C_i$, effectuer un BFS dans $G$ pour
+            trouver le plus court chemin $P_i$ vers le sommet le plus proche
+            d'une composante distincte $C_j$
+      \STATE S\'{e}lectionner le chemin le plus court $P^*$
+      \STATE Ajouter tous les sommets internes de $P^*$ \`{a} $D$
+      \STATE Fusionner les deux composantes dans $\mathcal{U}$
+      \STATE $k \leftarrow k - 1$
+\ENDWHILE
 \STATE $C \leftarrow D$
 \RETURN $C$
 \end{algorithmic}
 \end{algorithm}
 
-En pratique, Li~et~al.\ effectuent un BFS depuis chaque composante dans~$G$
-pour trouver les plus courts chemins vers les autres composantes, puis
-construisent un arbre couvrant sur le graphe auxiliaire des composantes.
+Concr\`{e}tement, Li~et~al.\ lancent un BFS depuis chaque composante de~$G[D]$
+vers les composantes voisines, identifiant ainsi les plus courts chemins de
+jonction, puis relient l'ensemble via un arbre couvrant du graphe auxiliaire
+des composantes.
 
 \subsection{Analyse Th\'{e}orique}
 
@@ -229,7 +244,7 @@ centralis\'{e}e de Li~et~al.\ produit g\'{e}n\'{e}ralement des CDS de plus petit
 taille, mais ne se pr\^{e}te pas directement \`{a} une ex\'{e}cution distribu\'{e}e.
 
 % ==========================================================================
-\section{Mise en \OE{}uvre}\label{sec:implementation}
+\section{Impl\'{e}mentation et Reproductibilit\'{e}}\label{sec:implementation}
 % ==========================================================================
 
 Nous avons impl\'{e}ment\'{e} les algorithmes de Li~et~al.\ en \textbf{Python~3},
@@ -481,23 +496,6 @@ Guha-Khuller sur nos instances UDG.
         donc d\'{e}sormais.
 \end{enumerate}
 
-\subsection{Comparaison avec la Litt\'{e}rature de Synth\`{e}se}
-
-L'enqu\^{e}te de Yu~et~al.~\cite{yu2013} classe les algorithmes de construction
-de CDS en plusieurs cat\'{e}gories : approches par \'{e}lagage, approches fond\'{e}es sur
-les MIS, et approches gloutonne. L'algorithme de Li~et~al.\ rel\`{e}ve de cette
-derni\`{e}re cat\'{e}gorie. Par rapport aux approches fond\'{e}es sur les MIS (qui
-calculent d'abord un Maximal Independent Set puis le connectent), l'approche
-gloutonne de Li~et~al.\ est susceptible de produire des CDS l\'{e}g\`{e}rement plus
-petits, au prix d'une complexit\'{e} calculatoire plus \'{e}lev\'{e}e.
-
-Les synth\`{e}ses de Vijayasharmila~et~al.~\cite{vijayasharmila2015} et de
-Vinayagam~\cite{vinayagam2016} soulignent l'importance des constructions de
-CDS distribu\'{e}es et \'{e}conomes en \'{e}nergie pour les d\'{e}ploiements pratiques dans
-les r\'{e}seaux de capteurs sans fil. Sous cet angle, l'algorithme centralis\'{e} de
-Li~et~al.\ pr\'{e}sente surtout un int\'{e}r\^{e}t th\'{e}orique, bien qu'il constitue une
-r\'{e}f\'{e}rence utile pour \'{e}valuer les algorithmes distribu\'{e}s.
-
 \subsection{Am\'{e}liorations Possibles}
 
 Plusieurs pistes concr\`{e}tes pourraient renforcer l'algorithme :
@@ -525,16 +523,33 @@ Plusieurs pistes concr\`{e}tes pourraient renforcer l'algorithme :
         permettraient d'amortir ce co\^{u}t dans le temps.
 \end{itemize}
 
+\subsection{Comparaison avec la Litt\'{e}rature de Synth\`{e}se}
+
+La synth\`{e}se de Yu~et~al.~\cite{yu2013} distingue plusieurs familles
++d'algorithmes de construction de CDS : approches par \'{e}lagage, approches
++fond\'{e}es sur les MIS, et m\'{e}thodes gloutonnes. L'algorithme de Li~et~al.\ se
++situe dans cette troisi\`{e}me famille. Compar\'{e} aux approches MIS (qui calculent
++d'abord un Maximal Independent Set avant de le connecter), le sch\'{e}ma glouton
++de Li~et~al.\ peut aboutir \`{a} des CDS l\'{e}g\`{e}rement plus compacts, au prix d'un
++co\^{u}t calculatoire plus \'{e}lev\'{e}.
++
++Les revues de Vijayasharmila~et~al.~\cite{vijayasharmila2015} et de
++Vinayagam~\cite{vinayagam2016} insistent sur l'importance d'algorithmes
++distribu\'{e}s et sobres en \'{e}nergie pour les d\'{e}ploiements r\'{e}els en r\'{e}seaux de
++capteurs sans fil. Dans cette perspective, l'approche centralis\'{e}e de
++Li~et~al.\ reste surtout une r\'{e}f\'{e}rence th\'{e}orique, mais elle constitue une
++baseline utile pour \'{e}valuer les solutions distribu\'{e}es.
+
 % ==========================================================================
-\section{Conclusion et Perspectives}\label{sec:conclusion}
+\section{Synth\`{e}se Finale et Perspectives}\label{sec:conclusion}
 % ==========================================================================
 
-Dans ce rapport, nous avons \'{e}tudi\'{e} l'algorithme glouton en deux phases de
-Li~et~al.~\cite{li2005} pour la construction de Connected Dominating Sets dans
-les Unit Disk Graphs. Cet algorithme offre un bon \'{e}quilibre entre garanties
-th\'{e}oriques et performances pratiques : il est simple \`{a} impl\'{e}menter, s'ex\'{e}cute
-en temps polynomial et produit des CDS dont la taille ne s'\'{e}carte de l'optimum
-que d'un facteur logarithmique.
+Ce travail a permis d'analyser en d\'{e}tail l'algorithme glouton en deux phases
+de Li~et~al.~\cite{li2005}, consacr\'{e} \`{a} la construction de Connected Dominating
+Sets sur les Unit Disk Graphs. L'approche \'{e}tudi\'{e}e pr\'{e}sente un compromis
+convaincant entre garanties th\'{e}oriques et efficacit\'{e} pratique : elle reste
+simple \`{a} mettre en \oe{}uvre, s'ex\'{e}cute en temps polynomial, et produit des CDS
+dont la taille demeure dans un facteur logarithmique de l'optimum.
 
 Notre \'{e}valuation exp\'{e}rimentale sur 480 instances UDG al\'{e}atoires confirme
 l'efficacit\'{e} de l'approche, en particulier pour les r\'{e}seaux de densit\'{e} moyenne
@@ -578,103 +593,54 @@ de s'appuyer.
 Y.~Li, M.~T.~Thai, F.~Wang, C.-W.~Yi, P.-J.~Wan et D.-Z.~Du,
 \og On greedy construction of connected dominating sets in wireless
 networks,\fg{}
-\emph{Wireless Communications and Mobile Computing}, vol.~5, no.~8,
-pp.~927-932, 2005.
+\emph{Wireless Communications and Mobile Computing},
+vol.~5, n\textsuperscript{o}~8, pp.~927--932, d\'{e}c. 2005.
 
 \bibitem{clark1990}
 B.~N.~Clark, C.~J.~Colbourn et D.~S.~Johnson,
 \og Unit disk graphs,\fg{}
-\emph{Discrete Mathematics}, vol.~86, no.~1-3, pp.~165-177, 1990.
+\emph{Discrete Mathematics}, vol.~86, nos.~1--3, pp.~165--177, 1990.
 
 \bibitem{garey1979}
 M.~R.~Garey et D.~S.~Johnson,
-\emph{Computers and Intractability: A Guide to the Theory of NP-Completeness}.
-W.~H.~Freeman, 1979.
+\emph{Computers and Intractability: A Guide to the Theory of
+NP-Completeness},
+W.~H.~Freeman, New York, 1979.
+
+\bibitem{wan2002}
+P.-J.~Wan, K.~M.~Alzoubi et O.~Frieder,
+\og Distributed construction of connected dominating set in wireless
+ad~hoc networks,\fg{}
+\emph{Mobile Networks and Applications}, vol.~9, n\textsuperscript{o}~2,
+pp.~141--149, 2004.
 
 \bibitem{guha1998}
 S.~Guha et S.~Khuller,
 \og Approximation algorithms for connected dominating sets,\fg{}
-\emph{Algorithmica}, vol.~20, no.~4, pp.~374-387, 1998.
-
-\bibitem{wan2002}
-P.-J.~Wan, K.~M.~Alzoubi et O.~Frieder,
-\og Distributed construction of connected dominating set in wireless ad hoc
-networks,\fg{}
-\emph{Mobile Networks and Applications}, vol.~9, no.~2, pp.~141-149, 2004.
+\emph{Algorithmica}, vol.~20, n\textsuperscript{o}~4,
+pp.~374--387, 1998.
 
 \bibitem{yu2013}
 J.~Yu, N.~Wang, G.~Wang et D.~Yu,
-\og Connected dominating sets in wireless ad hoc and sensor networks -- A
-comprehensive survey,\fg{}
-\emph{Computer Communications}, vol.~36, no.~2, pp.~121-134, 2013.
+\og Connected dominating sets in wireless ad~hoc and sensor networks
+--- a comprehensive survey,\fg{}
+\emph{Computer Communications}, vol.~36, n\textsuperscript{o}~2,
+pp.~121--134, janv. 2013.
 
 \bibitem{vijayasharmila2015}
 S.~Vijayasharmila et R.~Jothilakshmi,
-\og A survey on connected dominating sets (CDS) both in the wireless sensor
-networks and wireless ad hoc networks,\fg{}
-\emph{International Journal of Applied Engineering Research}, vol.~10,
-pp.~1-6, 2015.
+\og A survey on connected dominating sets in wireless sensor and
+ad~hoc networks,\fg{}
+\emph{International Journal of Applied Engineering Research},
+vol.~10, no.~sp\'{e}cial, pp.~1--6, 2015.
 
 \bibitem{vinayagam2016}
 P.~S.~Vinayagam,
-\og A survey of connected dominating set algorithms for virtual backbone
-construction in ad hoc networks,\fg{}
-\emph{International Journal of Computer Science and Information Technologies},
-vol.~7, no.~3, 2016.
+\og A survey of connected dominating set algorithms for virtual
+backbone construction in ad~hoc networks,\fg{}
+\emph{International Journal of Computer Science and Information
+Technologies}, vol.~7, n\textsuperscript{o}~3, pp.~1251--1255, 2016.
 
 \end{thebibliography}
-
-% ==========================================================================
-% ANNEXE
-% ==========================================================================
-\appendix
-\section{Pseudo-Code D\'{e}taill\'{e}}\label{app:pseudocode}
-
-\subsection{Phase 1 : DS Glouton avec Max-Heap}
-
-\begin{algorithm}[H]
-\caption{Dominating Set Glouton D\'{e}taill\'{e}}\label{alg:phase1_detail}
-\begin{algorithmic}[1]
-\REQUIRE Graphe $G = (V, E)$, liste d'adjacence $\text{adj}[\cdot]$
-\ENSURE Dominating set $D$
-\STATE $D \leftarrow \emptyset$ ;\ \ $\text{couleur}[v] \leftarrow \text{BLANC}\ \forall v$
-\STATE Construire un max-heap $H$ avec cl\'{e} $= |\{u \in \text{adj}[v] : \text{couleur}[u] = \text{BLANC}\}|$
-\WHILE{$H$ n'est pas vide et la cl\'{e} maximale $> 0$}
-      \STATE $v \leftarrow \text{ExtractMax}(H)$
-      \STATE $D \leftarrow D \cup \{v\}$ ;\ \ $\text{couleur}[v] \leftarrow \text{GRIS}$
-      \FOR{chaque $u \in \text{adj}[v]$ tel que $\text{couleur}[u] = \text{BLANC}$}
-            \STATE $\text{couleur}[u] \leftarrow \text{NOIR}$
-            \FOR{chaque $w \in \text{adj}[u]$}
-                  \STATE D\'{e}cr\'{e}menter la cl\'{e} de $w$ dans $H$ de $1$
-    \ENDFOR
-  \ENDFOR
-\ENDWHILE
-\RETURN $D$
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{Phase 2 : Connexion par Arbre de Steiner}
-
-\begin{algorithm}[H]
-\caption{Connexion par Steiner D\'{e}taill\'{e}e}\label{alg:phase2_detail}
-\begin{algorithmic}[1]
-\REQUIRE Graphe $G = (V, E)$, Dominating set $D$
-\ENSURE Connected Dominating Set $C$
-\STATE Initialiser Union-Find $\mathcal{U}$ avec les sommets de $D$
-\STATE Calculer les composantes connexes de $G[D]$ \`{a} l'aide de $\mathcal{U}$
-\STATE Poser $k \leftarrow$ nombre de composantes
-\WHILE{$k > 1$}
-  \STATE Pour chaque composante $C_i$, effectuer un BFS dans $G$ pour
-        trouver le plus court chemin $P_i$ vers le sommet le plus proche
-        d'une composante distincte $C_j$
-  \STATE S\'{e}lectionner le chemin le plus court $P^*$
-  \STATE Ajouter tous les sommets internes de $P^*$ \`{a} $D$
-  \STATE Fusionner les deux composantes dans $\mathcal{U}$
-  \STATE $k \leftarrow k - 1$
-\ENDWHILE
-\STATE $C \leftarrow D$
-\RETURN $C$
-\end{algorithmic}
-\end{algorithm}
 
 \end{document}

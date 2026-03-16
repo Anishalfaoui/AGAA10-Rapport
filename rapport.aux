@@ -21,29 +21,27 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Dominating Set et Connected Dominating Set}{1}{subsection.2.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Structures de Donn\'{e}es}{1}{subsection.2.3}\protected@file@percent }
 \citation{li2005}
-\citation{li2005}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Algorithmes de Li et al.}{2}{section.3}\protected@file@percent }
 \newlabel{sec:algorithms}{{3}{2}{Algorithmes de Li et al}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Phase 1 : Construction Gloutonne d'un Dominating Set}{2}{subsection.3.1}\protected@file@percent }
-\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Phase 1 -- Dominating Set Glouton}}{2}{algorithm.1}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Phase 1 -- Dominating Set Glouton (avec max-heap)}}{2}{algorithm.1}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{alg:phase1}{{1}{2}{Phase 1 -- Dominating Set Glouton}{algorithm.1}{}}
+\newlabel{alg:phase1}{{1}{2}{Phase 1 -- Dominating Set Glouton (avec max-heap)}{algorithm.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Phase 2 : Connexion de l'Ensemble Dominant}{2}{subsection.3.2}\protected@file@percent }
-\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Phase 2 -- Connexion via N\oe {}uds de Steiner}}{2}{algorithm.2}\protected@file@percent }
-\newlabel{alg:phase2}{{2}{2}{Phase 2 -- Connexion via N\oe {}uds de Steiner}{algorithm.2}{}}
+\citation{li2005}
 \citation{guha1998}
 \citation{wan2002}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Phase 2 -- Connexion par Arbre de Steiner (avec Union-Find)}}{3}{algorithm.2}\protected@file@percent }
+\newlabel{alg:phase2}{{2}{3}{Phase 2 -- Connexion par Arbre de Steiner (avec Union-Find)}{algorithm.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Analyse Th\'{e}orique}{3}{subsection.3.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Complexit\'{e} temporelle.}{3}{section*.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Comparaison avec les travaux ant\'{e}rieurs.}{3}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Mise en \OE {}uvre}{3}{section.4}\protected@file@percent }
-\newlabel{sec:implementation}{{4}{3}{Mise en \OE {}uvre}{section.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Impl\'{e}mentation et Reproductibilit\'{e}}{3}{section.4}\protected@file@percent }
+\newlabel{sec:implementation}{{4}{3}{Impl\'{e}mentation et Reproductibilit\'{e}}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Organisation du Code}{3}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}D\'{e}tails Cl\'{e}s de l'Impl\'{e}mentation}{3}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{G\'{e}n\'{e}ration des graphes.}{3}{section*.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{S\'{e}lection gloutonne.}{3}{section*.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Taille du CDS en fonction du nombre de n\oe {}uds pour diff\'{e}rents degr\'{e}s moyens. Les barres d'erreur indiquent $\pm 1$ \'{e}cart-type sur 30 instances al\'{e}atoires.}}{4}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:cds_size}{{1}{4}{Taille du CDS en fonction du nombre de n\oe {}uds pour diff\'{e}rents degr\'{e}s moyens. Les barres d'erreur indiquent $\pm 1$ \'{e}cart-type sur 30 instances al\'{e}atoires}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}D\'{e}tails Cl\'{e}s de l'Impl\'{e}mentation}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{G\'{e}n\'{e}ration des graphes.}{4}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{S\'{e}lection gloutonne.}{4}{section*.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Connexion de Steiner.}{4}{section*.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{V\'{e}rification de la correction.}{4}{section*.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {5}\'{E}valuation Exp\'{e}rimentale}{4}{section.5}\protected@file@percent }
@@ -52,48 +50,42 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.2}R\'{e}sultats}{4}{subsection.5.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Taille du CDS.}{4}{section*.11}\protected@file@percent }
 \citation{wan2002}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Temps d'ex\'{e}cution (\'echelle logarithmique) de l'algorithme glouton en deux phases en fonction du nombre de n\oe {}uds, pour deux valeurs de degr\'{e} moyen.}}{5}{figure.caption.9}\protected@file@percent }
-\newlabel{fig:exec_time}{{2}{5}{Temps d'ex\'{e}cution (\'echelle logarithmique) de l'algorithme glouton en deux phases en fonction du nombre de n\oe {}uds, pour deux valeurs de degr\'{e} moyen}{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Taille du CDS en fonction du nombre de n\oe {}uds pour diff\'{e}rents degr\'{e}s moyens. Les barres d'erreur indiquent $\pm 1$ \'{e}cart-type sur 30 instances al\'{e}atoires.}}{5}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:cds_size}{{1}{5}{Taille du CDS en fonction du nombre de n\oe {}uds pour diff\'{e}rents degr\'{e}s moyens. Les barres d'erreur indiquent $\pm 1$ \'{e}cart-type sur 30 instances al\'{e}atoires}{figure.caption.8}{}}
 \@writefile{toc}{\contentsline {paragraph}{Temps d'ex\'{e}cution.}{5}{section*.12}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Surco\^{u}t de la Phase~2.}{5}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Visualisation.}{5}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Validit\'{e} de tous les CDS.}{5}{section*.16}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Comparaison des Algorithmes}{5}{subsection.5.3}\protected@file@percent }
 \citation{wan2002}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Surco\^{u}t de connexion $|\text  {CDS}|/|\text  {DS}|$ en fonction du degr\'{e} moyen. Ce rapport indique combien de n\oe {}uds suppl\'{e}mentaires la Phase~2 ajoute pour connecter l'ensemble dominant.}}{6}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:approx_ratio}{{3}{6}{Surco\^{u}t de connexion $|\text {CDS}|/|\text {DS}|$ en fonction du degr\'{e} moyen. Ce rapport indique combien de n\oe {}uds suppl\'{e}mentaires la Phase~2 ajoute pour connecter l'ensemble dominant}{figure.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Temps d'ex\'{e}cution (\'echelle logarithmique) de l'algorithme glouton en deux phases en fonction du nombre de n\oe {}uds, pour deux valeurs de degr\'{e} moyen.}}{6}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:exec_time}{{2}{6}{Temps d'ex\'{e}cution (\'echelle logarithmique) de l'algorithme glouton en deux phases en fonction du nombre de n\oe {}uds, pour deux valeurs de degr\'{e} moyen}{figure.caption.9}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Comparaison de la taille moyenne du CDS ($n = 200$, $\bar  {d} = 10$, 30 ex\'{e}cutions).}}{6}{table.caption.17}\protected@file@percent }
 \newlabel{tab:comparison}{{1}{6}{Comparaison de la taille moyenne du CDS ($n = 200$, $\bar {d} = 10$, 30 ex\'{e}cutions)}{table.caption.17}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {6}Discussion Critique}{6}{section.6}\protected@file@percent }
 \newlabel{sec:discussion}{{6}{6}{Discussion Critique}{section.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Points Forts de l'Approche de Li et al.}{6}{subsection.6.1}\protected@file@percent }
 \citation{yu2013}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Visualisation d'un UDG ($n = 50$) avec le CDS mis en \'{e}vidence en rouge. Chaque n\oe {}ud gris poss\`{e}de au moins un voisin rouge, et le sous-graphe rouge est connexe.}}{7}{figure.caption.15}\protected@file@percent }
-\newlabel{fig:udg_cds}{{4}{7}{Visualisation d'un UDG ($n = 50$) avec le CDS mis en \'{e}vidence en rouge. Chaque n\oe {}ud gris poss\`{e}de au moins un voisin rouge, et le sous-graphe rouge est connexe}{figure.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Surco\^{u}t de connexion $|\text  {CDS}|/|\text  {DS}|$ en fonction du degr\'{e} moyen. Ce rapport indique combien de n\oe {}uds suppl\'{e}mentaires la Phase~2 ajoute pour connecter l'ensemble dominant.}}{7}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:approx_ratio}{{3}{7}{Surco\^{u}t de connexion $|\text {CDS}|/|\text {DS}|$ en fonction du degr\'{e} moyen. Ce rapport indique combien de n\oe {}uds suppl\'{e}mentaires la Phase~2 ajoute pour connecter l'ensemble dominant}{figure.caption.10}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Limites et Critiques}{7}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Am\'{e}liorations Possibles}{7}{subsection.6.3}\protected@file@percent }
 \citation{yu2013}
 \citation{vijayasharmila2015}
 \citation{vinayagam2016}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Visualisation d'un UDG ($n = 50$) avec le CDS mis en \'{e}vidence en rouge. Chaque n\oe {}ud gris poss\`{e}de au moins un voisin rouge, et le sous-graphe rouge est connexe.}}{8}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:udg_cds}{{4}{8}{Visualisation d'un UDG ($n = 50$) avec le CDS mis en \'{e}vidence en rouge. Chaque n\oe {}ud gris poss\`{e}de au moins un voisin rouge, et le sous-graphe rouge est connexe}{figure.caption.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Comparaison avec la Litt\'{e}rature de Synth\`{e}se}{8}{subsection.6.4}\protected@file@percent }
 \citation{li2005}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Comparaison avec la Litt\'{e}rature de Synth\`{e}se}{8}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Am\'{e}liorations Possibles}{8}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion et Perspectives}{8}{section.7}\protected@file@percent }
-\newlabel{sec:conclusion}{{7}{8}{Conclusion et Perspectives}{section.7}{}}
-\@writefile{toc}{\contentsline {paragraph}{Perspectives.}{8}{section*.18}\protected@file@percent }
 \bibcite{li2005}{1}
 \bibcite{clark1990}{2}
 \bibcite{garey1979}{3}
-\bibcite{guha1998}{4}
-\bibcite{wan2002}{5}
+\bibcite{wan2002}{4}
+\bibcite{guha1998}{5}
 \bibcite{yu2013}{6}
 \bibcite{vijayasharmila2015}{7}
 \bibcite{vinayagam2016}{8}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Pseudo-Code D\'{e}taill\'{e}}{10}{appendix.A}\protected@file@percent }
-\newlabel{app:pseudocode}{{A}{10}{Pseudo-Code D\'{e}taill\'{e}}{appendix.A}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Phase 1 : DS Glouton avec Max-Heap}{10}{subsection.A.1}\protected@file@percent }
-\@writefile{loa}{\contentsline {algorithm}{\numberline {3}{\ignorespaces Dominating Set Glouton D\'{e}taill\'{e}}}{10}{algorithm.3}\protected@file@percent }
-\newlabel{alg:phase1_detail}{{3}{10}{Dominating Set Glouton D\'{e}taill\'{e}}{algorithm.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}Phase 2 : Connexion par Arbre de Steiner}{10}{subsection.A.2}\protected@file@percent }
-\@writefile{loa}{\contentsline {algorithm}{\numberline {4}{\ignorespaces Connexion par Steiner D\'{e}taill\'{e}e}}{10}{algorithm.4}\protected@file@percent }
-\newlabel{alg:phase2_detail}{{4}{10}{Connexion par Steiner D\'{e}taill\'{e}e}{algorithm.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Synth\`{e}se Finale et Perspectives}{9}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{9}{Synth\`{e}se Finale et Perspectives}{section.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Perspectives.}{9}{section*.18}\protected@file@percent }
 \gdef \@abspage@last{11}
