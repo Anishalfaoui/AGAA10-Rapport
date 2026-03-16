@@ -28,16 +28,18 @@ SEED_BASE = 1000
 
 def run_single(n: int, avg_deg: float, seed: int) -> Dict[str, Any]:
     """Run one experiment: generate UDG, compute CDS, measure time."""
+    # Generate connected UDG instance with target parameters
     points, adj = generate_connected_udg(n, avg_deg, seed=seed)
 
-    # Phase 1 + Phase 2
+    # Measure time for full two-phase algorithm
     t0 = time.perf_counter()
     cds = greedy_cds(adj)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
-    # Phase 1 alone
+    # Phase 1 result alone (for comparison)
     ds = greedy_dominating_set(adj)
 
+    # Verify correctness
     valid = verify_cds(adj, cds)
     return {
         "n": n,
@@ -45,7 +47,7 @@ def run_single(n: int, avg_deg: float, seed: int) -> Dict[str, Any]:
         "seed": seed,
         "ds_size": len(ds),
         "cds_size": len(cds),
-        "steiner_nodes": len(cds) - len(ds & cds),
+        "steiner_nodes": len(cds) - len(ds & cds),  # Nodes added in Phase 2
         "time_ms": elapsed_ms,
         "valid": valid,
         "actual_avg_deg": sum(len(adj[v]) for v in adj) / n,
@@ -57,9 +59,11 @@ def run_experiments() -> List[Dict[str, Any]]:
     results = []
     total = len(NODE_COUNTS) * len(AVG_DEGREES) * NUM_RUNS
     done = 0
+    # Nested loop: all combinations of (n, average_degree, run_id)
     for n in NODE_COUNTS:
         for avg_deg in AVG_DEGREES:
             for run_id in range(NUM_RUNS):
+                # Deterministic seed from parameters
                 seed = SEED_BASE + n * 100 + avg_deg * 10 + run_id
                 res = run_single(n, avg_deg, seed)
                 results.append(res)
@@ -84,9 +88,10 @@ def save_csv(results: List[Dict[str, Any]], filepath: str):
 
 def aggregate(results: List[Dict[str, Any]], n: int, avg_deg: float, key: str):
     """Return (mean, stdev) of key for a given (n, avg_deg) pair."""
+    # Filter results and extract values for the specified metric
     vals = [r[key] for r in results if r["n"] == n and r["avg_deg"] == avg_deg]
     if len(vals) < 2:
-        return (vals[0] if vals else 0, 0)
+        return (vals[0] if vals else 0, 0)  # Single value: stdev=0
     return (statistics.mean(vals), statistics.stdev(vals))
 
 

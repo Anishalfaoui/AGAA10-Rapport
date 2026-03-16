@@ -21,28 +21,28 @@ def draw_udg_cds(points, adj, cds, outpath="figures/udg_cds.pdf"):
     os.makedirs(os.path.dirname(outpath), exist_ok=True)
     fig, ax = plt.subplots(figsize=(8, 8))
 
-    # Edges
+    # Draw all edges in light gray
     for u in adj:
         for v in adj[u]:
-            if u < v:
+            if u < v:  # Draw each edge once
                 ax.plot([points[u][0], points[v][0]],
                         [points[u][1], points[v][1]],
                         color="lightgray", linewidth=0.3, zorder=1)
 
-    # Non-CDS nodes
+    # Draw non-CDS nodes (regular nodes)
     non_cds = [v for v in adj if v not in cds]
     ax.scatter([points[v][0] for v in non_cds],
                [points[v][1] for v in non_cds],
                s=15, c="gray", alpha=0.6, zorder=2, label="Regular nodes")
 
-    # CDS nodes
+    # Draw CDS nodes in red
     cds_list = list(cds)
     ax.scatter([points[v][0] for v in cds_list],
                [points[v][1] for v in cds_list],
                s=60, c="red", edgecolors="darkred", linewidths=0.5,
                zorder=3, label=f"CDS nodes ({len(cds)})")
 
-    # CDS-induced edges
+    # Highlight edges within CDS (backbone)
     for u in cds:
         for v in adj[u]:
             if v in cds and u < v:

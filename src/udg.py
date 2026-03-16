@@ -9,7 +9,7 @@ from typing import List, Tuple, Dict, Set
 def generate_points(n: int, side_length: float, seed: int = None) -> List[Tuple[float, float]]:
     """Generate n random 2D points in [0, side_length]^2."""
     if seed is not None:
-        random.seed(seed)
+        random.seed(seed)  # Set seed for reproducibility
     return [(random.uniform(0, side_length), random.uniform(0, side_length)) for _ in range(n)]
 
 
@@ -22,8 +22,10 @@ def build_udg(points: List[Tuple[float, float]], radius: float = 1.0) -> Dict[in
     """Build adjacency list of a UDG (edge iff distance <= radius)."""
     n = len(points)
     adj: Dict[int, Set[int]] = {i: set() for i in range(n)}
+    # Check all pairs of vertices
     for i in range(n):
         for j in range(i + 1, n):
+            # Add edge if Euclidean distance ≤ radius
             if euclidean_distance(points[i], points[j]) <= radius:
                 adj[i].add(j)
                 adj[j].add(i)
@@ -38,17 +40,20 @@ def side_length_for_avg_degree(n: int, avg_degree: float) -> float:
 def is_connected(adj: Dict[int, Set[int]]) -> bool:
     """Check graph connectivity via BFS."""
     if not adj:
-        return True
+        return True  # Empty graph is connected by convention
+    # Start BFS from arbitrary vertex
     start = next(iter(adj))
     visited = set()
     queue = [start]
     visited.add(start)
+    # Explore all reachable vertices
     while queue:
         v = queue.pop(0)
         for u in adj[v]:
             if u not in visited:
                 visited.add(u)
                 queue.append(u)
+    # Connected iff we visited all vertices
     return len(visited) == len(adj)
 
 
@@ -56,13 +61,15 @@ def largest_connected_component(points: List[Tuple[float, float]],
                                 adj: Dict[int, Set[int]]):
     """Extract largest connected component, re-indexed 0..k-1."""
     visited: Set[int] = set()
-    best_comp: List[int] = []
+    best_comp: List[int] = []  # Track largest component found
+    # Find all connected components
     for start in adj:
         if start in visited:
             continue
         comp = []
         queue = [start]
         visited.add(start)
+        # BFS to collect all vertices in this component
         while queue:
             v = queue.pop(0)
             comp.append(v)
@@ -70,13 +77,15 @@ def largest_connected_component(points: List[Tuple[float, float]],
                 if u not in visited:
                     visited.add(u)
                     queue.append(u)
+        # Update largest if needed
         if len(comp) > len(best_comp):
             best_comp = comp
 
-    # Re-index
+    # Re-index component vertices from 0 to k-1
     old_to_new = {old: new for new, old in enumerate(best_comp)}
     new_points = [points[v] for v in best_comp]
     new_adj: Dict[int, Set[int]] = {i: set() for i in range(len(best_comp))}
+    # Rebuild edges with new indices
     for old_v in best_comp:
         nv = old_to_new[old_v]
         for old_u in adj[old_v]:
@@ -91,10 +100,12 @@ def generate_connected_udg(n: int, avg_degree: float, radius: float = 1.0,
     L = side_length_for_avg_degree(n, avg_degree)
     best_points, best_adj, best_size = None, None, 0
 
+    # Try multiple random seeds
     for attempt in range(max_attempts):
         s = seed + attempt if seed is not None else None
         points = generate_points(n, L, seed=s)
         adj = build_udg(points, radius)
+        # Success: found connected graph on first try
         if is_connected(adj):
             return points, adj
         # Track the attempt with the largest component as fallback
@@ -112,9 +123,10 @@ def save_instance(filepath: str, points: List[Tuple[float, float]],
     """Save UDG instance to JSON."""
     edges = []
     seen = set()
+    # Collect edges (avoid duplicates)
     for u, neighbors in adj.items():
         for v in neighbors:
-            if (v, u) not in seen:
+            if (v, u) not in seen:  # Canonical form: (larger, smaller)
                 edges.append([u, v])
                 seen.add((u, v))
     data = {
@@ -132,6 +144,7 @@ def load_instance(filepath: str):
         data = json.load(f)
     points = [tuple(p) for p in data["points"]]
     n = data["n"]
+    # Reconstruct adjacency list from edges
     adj: Dict[int, Set[int]] = {i: set() for i in range(n)}
     for u, v in data["edges"]:
         adj[u].add(v)
