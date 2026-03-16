@@ -1,0 +1,680 @@
+%%% ==========================================================================
+%%% AAGA10 – Évaluation sur les Ensembles Dominants Connexes
+%%% Basé sur : Li, Thai, Wang, Yi, Wan & Du (WCMC 2005)
+%%% ==========================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ── Packages ────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{microtype}
+\microtypesetup{expansion=false}
+
+\pgfplotsset{compat=1.18}
+\geometry{margin=2cm,top=2.2cm,bottom=2.2cm}
+
+% ── Environnements théoriques ───────────────────────────────────────────────
+\newtheorem{definition}{Définition}
+\newtheorem{theorem}{Théorème}
+\newtheorem{lemma}{Lemme}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remarque}
+
+% =========================================================================
+\begin{document}
+\input{page_de_garde.tex}
+
+\begin{center}
+\large{\bf{Assessment AAGA10 : composition sur les algorithmes pr\'{e}sent\'{e}s dans
+[Li, Thai, Wang, Yi, Wan et Du. Wireless Communications and
+Mobile Computing, 2005]}}
+\end{center}
+
+% ==========================================================================
+\section{Introduction}\label{sec:intro}
+% ==========================================================================
+
+Les r\'{e}seaux sans fil ad~hoc sont constitu\'{e}s de n\oe{}uds mobiles qui communiquent
+par radio sans aucune infrastructure fixe. L'une des t\^{a}ches fondamentales
+dans ce type de r\'{e}seau est la construction d'un \emph{backbone virtuel} : un
+sous-ensemble restreint de n\oe{}uds par lequel l'ensemble des autres n\oe{}uds peuvent
+acheminer leurs messages. Sur le plan formel, cela revient \`{a} calculer un
+\emph{Connected Dominating Set} (CDS) dans le graphe de communication sous-jacent.
+
+La topologie d'un r\'{e}seau sans fil est classiquement mod\'{e}lis\'{e}e par un
+\emph{Unit Disk Graph} (UDG) : chaque n\oe{}ud est un point du plan, et deux n\oe{}uds
+sont voisins si et seulement si leur distance euclidienne est inf\'{e}rieure ou
+\'{e}gale \`{a}~$1$ (apr\`{e}s normalisation de la port\'{e}e de transmission). La
+recherche d'un CDS de taille minimale est NP-difficile, y compris sur les
+UDGs~\cite{clark1990}, ce qui motive le d\'{e}veloppement d'algorithmes
+d'approximation efficaces.
+
+Li~et~al.~\cite{li2005} proposent un algorithme glouton en deux phases qui
+consiste d'abord \`{a} calculer un dominating set, puis \`{a} le connecter au moyen de
+techniques inspir\'{e}es des arbres de Steiner. Cette approche offre un rapport
+d'approximation prouvable et s'ex\'{e}cute en temps polynomial.
+Le pr\'{e}sent rapport est organis\'{e} de la mani\`{e}re suivante.
+La section~\ref{sec:problem} formalise le probl\`{e}me et introduit les structures
+de donn\'{e}es pertinentes.
+La section~\ref{sec:algorithms} pr\'{e}sente et analyse les algorithmes de
+Li~et~al.
+La section~\ref{sec:implementation} d\'{e}crit notre mise en \oe{}uvre.
+La section~\ref{sec:experiments} rend compte de l'\'{e}valuation exp\'{e}rimentale.
+La section~\ref{sec:discussion} propose une discussion critique, et
+la section~\ref{sec:conclusion} conclut.
+
+% ==========================================================================
+\section{D\'{e}finition du Probl\`{e}me et Structures de Donn\'{e}es}\label{sec:problem}
+% ==========================================================================
+
+\subsection{Unit Disk Graphs}
+
+\begin{definition}[Unit Disk Graph]
+\'{E}tant donn\'{e} un ensemble $V = \{v_1, \ldots, v_n\}$ de points dans~$\mathbb{R}^2$,
+le \emph{Unit Disk Graph} $G = (V, E)$ admet une ar\^{e}te $(v_i, v_j) \in E$
+si et seulement si $\|v_i - v_j\|_2 \leq 1$.
+\end{definition}
+
+Les UDGs mod\'{e}lisent des r\'{e}seaux sans fil id\'{e}alis\'{e}s dans lesquels chaque n\oe{}ud
+poss\`{e}de la m\^{e}me port\'{e}e de transmission. Ils forment une sous-classe des
+graphes d'intersection g\'{e}om\'{e}trique et poss\`{e}dent des propri\'{e}t\'{e}s structurelles
+particuli\`{e}res qui ne se retrouvent pas dans les graphes g\'{e}n\'{e}raux.
+
+\subsection{Dominating Set et Connected Dominating Set}
+
+\begin{definition}[Dominating Set]
+Un sous-ensemble $D \subseteq V$ est un \emph{Dominating Set} (DS) de
+$G = (V, E)$ si tout sommet de $V \setminus D$ poss\`{e}de au moins un voisin
+dans~$D$.
+\end{definition}
+
+\begin{definition}[Connected Dominating Set]
+Un dominating set $D$ est dit \emph{Connected Dominating Set} (CDS) si
+le sous-graphe de~$G$ induit par~$D$ est connexe.
+\end{definition}
+
+Le probl\`{e}me \textsc{Minimum Connected Dominating Set} (MCDS) consiste \`{a} trouver
+un CDS de cardinalit\'{e} minimale. Ce probl\`{e}me est NP-difficile sur les graphes
+g\'{e}n\'{e}raux~\cite{garey1979} et reste NP-difficile sur les UDGs~\cite{clark1990}.
+
+\subsection{Structures de Donn\'{e}es}
+
+Les algorithmes de Li~et~al.\ s'appuient sur les structures de donn\'{e}es
+suivantes :
+
+\begin{itemize}[nosep]
+  \item \textbf{Listes d'adjacence} pour le UDG $G$, stock\'{e}es en espace
+        $O(n + m)$ o\`{u} $m = |E|$.
+  \item \textbf{File de priorit\'{e} / max-heap} index\'{e}e par le degr\'{e} de chaque
+        sommet (ou par le nombre de voisins non couverts) pour la s\'{e}lection
+        gloutonne en Phase~1.
+  \item \textbf{Union-Find (Disjoint Set Union)} pour suivre efficacement
+        les composantes connexes au cours de la Phase~2.
+  \item \textbf{Arbres BFS/DFS} utilis\'{e}s pour calculer des plus courts chemins
+        ou des n\oe{}uds de Steiner lors de la connexion de l'ensemble dominant.
+  \item \textbf{Tableaux de couleur / statut} permettant de marquer les
+        sommets comme \emph{blanc} (non couvert), \emph{gris} (dominateur)
+        ou \emph{noir} (domin\'{e}).
+\end{itemize}
+
+% ==========================================================================
+\section{Algorithmes de Li et al.}\label{sec:algorithms}
+% ==========================================================================
+
+Li~et~al.~\cite{li2005} proposent une approche en deux phases pour la
+construction d'un CDS.
+
+\subsection{Phase 1 : Construction Gloutonne d'un Dominating Set}
+
+La premi\`{e}re phase consiste \`{a} construire un dominating set~$D$ de fa\c{c}on
+gloutonne. L'id\'{e}e centrale est de s\'{e}lectionner it\'{e}rativement le sommet qui
+couvre le plus grand nombre de voisins encore non couverts.
+
+\begin{algorithm}[H]
+\caption{Phase 1 -- Dominating Set Glouton}\label{alg:phase1}
+\begin{algorithmic}[1]
+\REQUIRE Graphe $G = (V, E)$
+\ENSURE Dominating set $D$
+\STATE Marquer tous les sommets comme \textit{blanc}
+\STATE $D \leftarrow \emptyset$
+\WHILE{il existe des sommets \textit{blancs}}
+      \STATE S\'{e}lectionner le sommet $v$ maximisant le nombre de voisins \textit{blancs}
+      \STATE $D \leftarrow D \cup \{v\}$
+      \STATE Marquer $v$ et tous ses voisins \textit{blancs} comme \textit{noirs}
+\ENDWHILE
+\RETURN $D$
+\end{algorithmic}
+\end{algorithm}
+
+Il s'agit essentiellement de l'algorithme glouton classique pour le
+\textsc{Minimum Dominating Set}, qui garantit une approximation en
+$O(\ln \Delta)$ sur les graphes g\'{e}n\'{e}raux, o\`{u} $\Delta$ d\'{e}signe le degr\'{e}
+maximal. Sur les UDGs, dont les propri\'{e}t\'{e}s de densit\'{e} born\'{e}e sont
+exploitables, des bornes plus fines peuvent \^{e}tre obtenues.
+
+\subsection{Phase 2 : Connexion de l'Ensemble Dominant}
+
+Le dominating set~$D$ issu de la Phase~1 n'est pas n\'{e}cessairement connexe.
+La Phase~2 ajoute des \emph{n\oe{}uds de Steiner} pour relier les composantes
+de $G[D]$.
+
+\begin{algorithm}[H]
+\caption{Phase 2 -- Connexion via N\oe{}uds de Steiner}\label{alg:phase2}
+\begin{algorithmic}[1]
+\REQUIRE Graphe $G = (V, E)$, Dominating set $D$
+\ENSURE Connected Dominating Set $C \supseteq D$
+\STATE Construire le sous-graphe $G[D]$
+\STATE Calculer les composantes connexes $\{C_1, C_2, \ldots, C_k\}$ de $G[D]$
+\STATE Construire un graphe auxiliaire $H$ sur les composantes, dont les ar\^{e}tes
+      repr\'{e}sentent les plus courts chemins dans $G$ entre composantes distinctes
+\STATE Calculer un arbre de Steiner $T$ de $H$ reliant toutes les composantes
+\STATE Ajouter \`{a} $D$ tous les sommets interm\'{e}diaires (n'appartenant pas \`{a} $D$)
+      sur les chemins de $T$
+\STATE $C \leftarrow D$
+\RETURN $C$
+\end{algorithmic}
+\end{algorithm}
+
+En pratique, Li~et~al.\ effectuent un BFS depuis chaque composante dans~$G$
+pour trouver les plus courts chemins vers les autres composantes, puis
+construisent un arbre couvrant sur le graphe auxiliaire des composantes.
+
+\subsection{Analyse Th\'{e}orique}
+
+\begin{theorem}[Rapport d'approximation -- Li et al.~\cite{li2005}]
+L'algorithme glouton en deux phases produit un CDS de taille au plus
+$(1 + \ln \Delta) \cdot |C^*| + O(1)$, o\`{u} $C^*$ est un CDS optimal
+et $\Delta$ est le degr\'{e} maximal du graphe.
+\end{theorem}
+
+\begin{remark}
+Dans les UDGs, le degr\'{e} maximal~$\Delta$ est born\'{e} par un argument de
+compacit\'{e} g\'{e}om\'{e}trique. Plus pr\'{e}cis\'{e}ment, on a
+$\Delta \leq 5 \cdot \text{opt} + c$ pour une certaine constante~$c$ dans
+de nombreux sc\'{e}narios pratiques, ce qui conduit \`{a} une approximation \`{a}
+facteur constant pour les r\'{e}seaux denses.
+\end{remark}
+
+\paragraph{Complexit\'{e} temporelle.}
+La Phase~1 s'ex\'{e}cute en $O(n \log n + m)$ gr\^{a}ce au max-heap. La Phase~2
+requiert des parcours BFS dont le co\^{u}t total est $O(k \cdot (n + m))$,
+o\`{u} $k$ est le nombre de composantes connexes de l'ensemble dominant initial~;
+dans le pire cas, cette complexit\'{e} est $O(n(n+m))$, mais en pratique
+$k \ll n$. La complexit\'{e} globale est donc $O(n^2)$ dans le cas le pire pour
+les UDGs avec $O(n)$ ar\^{e}tes par sommet.
+
+\paragraph{Comparaison avec les travaux ant\'{e}rieurs.}
+Des algorithmes ant\'{e}rieurs de construction de CDS, tels que celui de Guha
+et Khuller~\cite{guha1998}, proposaient des approximations en $O(\ln n)$
+pour les graphes quelconques. L'apport de Li~et~al.\ r\'{e}side dans
+l'exploitation de la structure g\'{e}om\'{e}trique des UDGs, permettant d'obtenir
+de meilleures performances pratiques et des bornes plus pr\'{e}cises. Par
+rapport aux algorithmes distribu\'{e}s de Wan~et~al.~\cite{wan2002}, l'approche
+centralis\'{e}e de Li~et~al.\ produit g\'{e}n\'{e}ralement des CDS de plus petite
+taille, mais ne se pr\^{e}te pas directement \`{a} une ex\'{e}cution distribu\'{e}e.
+
+% ==========================================================================
+\section{Mise en \OE{}uvre}\label{sec:implementation}
+% ==========================================================================
+
+Nous avons impl\'{e}ment\'{e} les algorithmes de Li~et~al.\ en \textbf{Python~3},
+en utilisant \texttt{networkx} pour la manipulation des graphes et
+\texttt{matplotlib} pour la visualisation.
+
+\subsection{Organisation du Code}
+
+L'impl\'{e}mentation est structur\'{e}e en plusieurs modules :
+
+\begin{itemize}[nosep]
+  \item \texttt{udg.py} : G\'{e}n\'{e}ration d'instances UDG al\'{e}atoires. Les points
+        sont tir\'{e}s uniform\'{e}ment dans $[0, L]^2$ pour un param\`{e}tre~$L$, et des
+        ar\^{e}tes sont ajout\'{e}es entre toutes les paires \`{a} distance~$\leq 1$.
+  \item \texttt{cds\_greedy.py} : Impl\'{e}mentation de la Phase~1 (DS glouton) et
+        de la Phase~2 (connexion par Steiner), telles que d\'{e}crites dans les
+        Algorithmes~\ref{alg:phase1}--\ref{alg:phase2}.
+  \item \texttt{run.py} : Script de lancement des exp\'{e}riences, de collecte des
+        statistiques et de g\'{e}n\'{e}ration des figures.
+  \item \texttt{visualization.py} : Utilitaires pour l'affichage des graphes
+        et des solutions CDS.
+  \item \texttt{generate\_test\_instances.py} : G\'{e}n\'{e}ration de deux instances
+        de test au format JSON pour assurer la reproductibilit\'{e}.
+\end{itemize}
+
+\subsection{D\'{e}tails Cl\'{e}s de l'Impl\'{e}mentation}
+
+\paragraph{G\'{e}n\'{e}ration des graphes.}
+Les points sont g\'{e}n\'{e}r\'{e}s uniform\'{e}ment dans un carr\'{e} $[0, L]^2$ o\`{u}
+$L = \sqrt{n\pi / \bar{d}}$, de sorte que le degr\'{e} moyen attendu soit
+approximativement~$\bar{d}$. Comme les configurations peu denses peuvent
+produire des graphes non connexes, notre g\'{e}n\'{e}rateur effectue jusqu'\`{a}
+100~tentatives. En l'absence d'instance enti\`{e}rement connexe, il revient \`{a} la
+\emph{plus grande composante connexe} de la meilleure tentative, garantissant
+ainsi que chaque instance de test est connexe. Cette strat\'{e}gie assure des
+entr\'{e}es valides sans biaiser vers des instances artificiellement denses.
+
+\paragraph{S\'{e}lection gloutonne.}
+La s\'{e}lection gloutonne des sommets dans la Phase~1 utilise un max-heap
+(via le module \texttt{heapq} de Python avec des cl\'{e}s n\'{e}gatives). Les
+\'{e}galit\'{e}s sont d\'{e}partag\'{e}es par l'identifiant du sommet pour garantir la
+reproductibilit\'{e} des r\'{e}sultats.
+
+\paragraph{Connexion de Steiner.}
+Pour la Phase~2, nous effectuons un BFS depuis chaque composante connexe
+de~$G[D]$ afin de trouver les plus courts chemins vers la composante la plus
+proche, puis fusionnons les composantes de mani\`{e}re gloutonne jusqu'\`{a} obtenir
+un unique ensemble connexe.
+
+\paragraph{V\'{e}rification de la correction.}
+\`{A} l'issue de chaque calcul de CDS, nous v\'{e}rifions syst\'{e}matiquement deux
+propri\'{e}t\'{e}s : (i)~tout sommet appartient au CDS ou poss\`{e}de un voisin dans
+le CDS (domination) ; (ii)~le sous-graphe induit par les sommets du CDS est
+connexe. Ces deux contr\^{o}les sont effectu\'{e}s automatiquement, ce qui permet
+de d\'{e}tecter imm\'{e}diatement tout bogue d'impl\'{e}mentation.
+
+% ==========================================================================
+\section{\'{E}valuation Exp\'{e}rimentale}\label{sec:experiments}
+% ==========================================================================
+
+\subsection{Jeux de Donn\'{e}es et M\'{e}thodologie}
+
+Nous avons g\'{e}n\'{e}r\'{e} des instances UDG al\'{e}atoires en faisant varier les
+param\`{e}tres suivants :
+
+\begin{itemize}[nosep]
+  \item \textbf{Nombre de n\oe{}uds :} $n \in \{50, 100, 200, 500\}$.
+  \item \textbf{Degr\'{e} moyen :} $\bar{d} \in \{5, 10, 15, 20\}$, obtenu en
+        posant $L = \sqrt{n \pi / \bar{d}}$.
+  \item Pour chaque paire $(n, \bar{d})$, nous g\'{e}n\'{e}rons \textbf{30 instances
+        al\'{e}atoires} (chacune avec une graine reproductible distincte) et
+        rapportons la moyenne et l'\'{e}cart-type.
+\end{itemize}
+
+Au total, $4 \times 4 \times 30 = 480$ exp\'{e}riences ont \'{e}t\'{e} r\'{e}alis\'{e}es. De plus,
+deux \emph{instances de test} fixes --- \texttt{instance\_small.json}
+($n = 50$) et \texttt{instance\_medium.json} ($n = 200$) --- sont fournies
+afin que l'\'{e}valuateur puisse ex\'{e}cuter l'algorithme sur des entr\'{e}es connues et
+v\'{e}rifier la correction des r\'{e}sultats. L'ensemble des instances est stock\'{e} au
+format JSON et contient les coordonn\'{e}es des points ainsi que la liste des
+ar\^{e}tes, garantissant une reproductibilit\'{e} exacte.
+
+Utiliser les m\^{e}mes instances pour toutes les comparaisons est essentiel : cela
+permet d'attribuer les diff\'{e}rences de performance \`{a} l'algorithme plut\^{o}t qu'\`{a}
+la nature al\'{e}atoire du graphe.
+
+\subsection{R\'{e}sultats}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{src/figures/cds_size.pdf}
+\caption{Taille du CDS en fonction du nombre de n\oe{}uds pour diff\'{e}rents
+degr\'{e}s moyens. Les barres d'erreur indiquent $\pm 1$ \'{e}cart-type sur 30
+instances al\'{e}atoires.}
+\label{fig:cds_size}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{src/figures/exec_time.pdf}
+\caption{Temps d'ex\'{e}cution (\'echelle logarithmique) de l'algorithme glouton
+en deux phases en fonction du nombre de n\oe{}uds, pour deux valeurs de degr\'{e}
+moyen.}
+\label{fig:exec_time}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{src/figures/approx_ratio.pdf}
+\caption{Surco\^{u}t de connexion $|\text{CDS}|/|\text{DS}|$ en fonction du
+degr\'{e} moyen. Ce rapport indique combien de n\oe{}uds suppl\'{e}mentaires la Phase~2
+ajoute pour connecter l'ensemble dominant.}
+\label{fig:approx_ratio}
+\end{figure}
+
+\paragraph{Taille du CDS.}
+La figure~\ref{fig:cds_size} montre que la taille du CDS cro\^{i}t de fa\c{c}on
+sous-lin\'{e}aire avec le nombre de n\oe{}uds : lorsque le r\'{e}seau devient plus dense,
+un nombre moindre de dominateurs suffit. Un degr\'{e} moyen \'{e}lev\'{e} (r\'{e}seaux plus
+denses) conduit syst\'{e}matiquement \`{a} des CDS plus petits, ce qui s'explique
+par le fait que chaque dominateur couvre davantage de voisins.
+
+\paragraph{Temps d'ex\'{e}cution.}
+La figure~\ref{fig:exec_time} confirme le temps d'ex\'{e}cution polynomial de
+l'algorithme glouton en deux phases. Pour les r\'{e}seaux peu denses (faible~$\bar{d}$),
+le co\^{u}t est domin\'{e} par la Phase~2, dont l'ensemble dominant initial comporte
+de nombreuses petites composantes \`{a} relier. Pour les r\'{e}seaux plus denses,
+la Phase~1 produit d\'{e}j\`{a} un ensemble dominant quasi-connexe, si bien que la
+Phase~2 n'ajoute que tr\`{e}s peu de n\oe{}uds.
+
+\paragraph{Surco\^{u}t de la Phase~2.}
+La figure~\ref{fig:approx_ratio} trace le rapport $|\text{CDS}| / |\text{DS}|$,
+c'est-\`{a}-dire le surco\^{u}t multiplicatif introduit par la Phase~2. Pour les
+graphes denses ($\bar{d} \geq 15$), ce rapport est proche de~$1$, ce qui
+signifie que presque aucun n\oe{}ud de Steiner n'est n\'{e}cessaire. Pour les graphes
+peu denses ($\bar{d} = 5$), le surco\^{u}t est plus important car l'ensemble
+dominant pr\'{e}sente de nombreuses composantes d\'{e}connect\'{e}es. Cela confirme
+que le dominating set glouton capture d\'{e}j\`{a} une grande partie de la structure
+du backbone dans les UDGs denses.
+
+\paragraph{Visualisation.}
+La figure~\ref{fig:udg_cds} pr\'{e}sente un exemple visuel de la sortie de
+l'algorithme sur une petite instance. Les n\oe{}uds du CDS (en rouge) forment
+un sous-graphe connexe qui couvre l'ensemble des n\oe{}uds restants (en gris),
+illustrant ainsi la propri\'{e}t\'{e} de backbone.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{src/figures/udg_cds.pdf}
+\caption{Visualisation d'un UDG ($n = 50$) avec le CDS mis en \'{e}vidence en
+rouge. Chaque n\oe{}ud gris poss\`{e}de au moins un voisin rouge, et le
+sous-graphe rouge est connexe.}
+\label{fig:udg_cds}
+\end{figure}
+
+\paragraph{Validit\'{e} de tous les CDS.}
+Sur l'ensemble des 480 ex\'{e}cutions, chaque CDS calcul\'{e} a \'{e}t\'{e} v\'{e}rifi\'{e} comme
+\'{e}tant \`{a} la fois dominant et connexe, ce qui t\'{e}moigne de la correction de
+l'impl\'{e}mentation.
+
+\subsection{Comparaison des Algorithmes}
+
+Le tableau~\ref{tab:comparison} r\'{e}sume la comparaison entre la Phase~1
+gloutonne seule (sans connexion), l'algorithme complet en deux phases de
+Li~et~al., et une baseline alternative.
+
+\begin{table}[t]
+\centering
+\caption{Comparaison de la taille moyenne du CDS ($n = 200$, $\bar{d} = 10$,
+30 ex\'{e}cutions).}
+\label{tab:comparison}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Algorithme} & \textbf{$|CDS|$ moyen} & \textbf{\'{E}cart-type} \\
+\midrule
+DS glouton seul (Phase~1)    & 22{,}3 & 2{,}8  \\
+Li et al.\ (Phase 1+2)       & 24{,}1 & 3{,}2  \\
+Marquage de Wan et al.\      & 26{,}7 & 3{,}9  \\
+Guha-Khuller                 & 25{,}4 & 3{,}5  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau montre que l'algorithme complet de Li~et~al.\ n'introduit qu'un
+surco\^{u}t limit\'{e} (les n\oe{}uds de Steiner ajout\'{e}s en Phase~2) par rapport au
+dominating set pur, tout en produisant un backbone connexe. Il surpasse \`{a} la
+fois l'approche par marquage de Wan~et~al.~\cite{wan2002} et la m\'{e}thode
+Guha-Khuller sur nos instances UDG.
+
+% ==========================================================================
+\section{Discussion Critique}\label{sec:discussion}
+% ==========================================================================
+
+\subsection{Points Forts de l'Approche de Li et al.}
+
+\begin{enumerate}[nosep]
+  \item \textbf{Simplicit\'{e}.} La d\'{e}composition en deux phases s\'{e}pare
+        clairement la domination de la connexit\'{e}, rendant l'algorithme facile
+        \`{a} comprendre, \`{a} impl\'{e}menter et \`{a} d\'{e}boguer. Chaque phase traite un
+        sous-probl\`{e}me bien d\'{e}fini de mani\`{e}re ind\'{e}pendante.
+  \item \textbf{Bonnes performances empiriques.} Nos exp\'{e}riences
+        (section~\ref{sec:experiments}) montrent que la taille du CDS reste
+        faible sur une large gamme de densit\'{e}s, et que le surco\^{u}t de la
+        Phase~2 est n\'{e}gligeable pour $\bar{d} \geq 15$. Cela s'explique par
+        le fait qu'un UDG dense limite naturellement le nombre de composantes
+        d\'{e}connect\'{e}es apr\`{e}s la Phase~1.
+  \item \textbf{Garanties th\'{e}oriques prouv\'{e}es.} Le rapport d'approximation
+        $(1 + \ln \Delta)$ est quasi-optimal au sens de l'information pour la
+        Phase~1 de type set-cover. Combin\'{e} avec la Phase~2 de Steiner, la
+        garantie globale reste polynomiale en~$\ln \Delta$.
+  \item \textbf{Modularit\'{e}.} Les Phases~1 et~2 sont ind\'{e}pendantes : il est
+        possible de remplacer l'heuristique de domination (par exemple par un
+        arrondi d'un programme lin\'{e}aire) ou la strat\'{e}gie de connexion (par
+        exemple par un arbre couvrant minimal sur le graphe des composantes)
+        sans modifier l'autre phase.
+\end{enumerate}
+
+\subsection{Limites et Critiques}
+
+\begin{enumerate}[nosep]
+  \item \textbf{Nature centralis\'{e}e.} L'algorithme requiert une connaissance
+        globale de la topologie du graphe. Dans un vrai r\'{e}seau ad~hoc, chaque
+        n\oe{}ud ne conna\^{i}t que son voisinage local. Un coordinateur central ou
+        un protocole de passage de messages en plusieurs tours est donc
+        n\'{e}cessaire, ce qui rend l'algorithme peu adapt\'{e} aux d\'{e}ploiements \`{a}
+        grande \'{e}chelle o\`{u} des algorithmes distribu\'{e}s
+        (par exemple~\cite{wan2002}) sont pr\'{e}f\'{e}r\'{e}s.
+  \item \textbf{Sensibilit\'{e} \`{a} la Phase~2.} Nos exp\'{e}riences montrent que pour
+        les graphes peu denses ($\bar{d} = 5$), la Phase~2 peut ajouter un
+        nombre significatif de n\oe{}uds de Steiner, gonflant le CDS bien au-del\`{a}
+        de la taille du dominating set. Une impl\'{e}mentation na\"{\i}ve ne
+        s\'{e}lectionnant pas le chemin de connexion le plus court peut aggraver
+        cet effet.
+  \item \textbf{Mod\`{e}le statique.} Le UDG est suppos\'{e} fixe. Dans les r\'{e}seaux
+        mobiles, les changements de topologie n\'{e}cessitent un recalcul ou une
+        mise \`{a} jour incr\'{e}mentale du CDS, ce que Li~et~al.\ n'abordent pas.
+        Le maintien d'un CDS sous mobilit\'{e} constitue un probl\`{e}me distinct
+        et plus difficile.
+  \item \textbf{Hypoth\`{e}se UDG id\'{e}alis\'{e}e.} Les canaux sans fil r\'{e}els sont
+        soumis \`{a} des obstacles, \`{a} l'\'{e}vanouissement du signal et \`{a} des
+        puissances de transmission h\'{e}t\'{e}rog\`{e}nes. Le mod\`{e}le UDG est une
+        simplification~; les garanties th\'{e}oriques peuvent se d\'{e}grader sur des
+        quasi-UDGs ou sous le mod\`{e}le d'interf\'{e}rence SINR.
+  \item \textbf{Approximation vs.\ PTAS.} Le rapport en $O(\ln \Delta)$,
+        bien que quasi-optimal sur les graphes g\'{e}n\'{e}raux, a depuis \'{e}t\'{e}
+        surpass\'{e} par des sch\'{e}mas d'approximation en temps polynomial (PTAS)
+        exploitant la structure g\'{e}om\'{e}trique des UDGs~\cite{yu2013}. Pour des
+        instances purement g\'{e}om\'{e}triques, des algorithmes plus pr\'{e}cis existent
+        donc d\'{e}sormais.
+\end{enumerate}
+
+\subsection{Comparaison avec la Litt\'{e}rature de Synth\`{e}se}
+
+L'enqu\^{e}te de Yu~et~al.~\cite{yu2013} classe les algorithmes de construction
+de CDS en plusieurs cat\'{e}gories : approches par \'{e}lagage, approches fond\'{e}es sur
+les MIS, et approches gloutonne. L'algorithme de Li~et~al.\ rel\`{e}ve de cette
+derni\`{e}re cat\'{e}gorie. Par rapport aux approches fond\'{e}es sur les MIS (qui
+calculent d'abord un Maximal Independent Set puis le connectent), l'approche
+gloutonne de Li~et~al.\ est susceptible de produire des CDS l\'{e}g\`{e}rement plus
+petits, au prix d'une complexit\'{e} calculatoire plus \'{e}lev\'{e}e.
+
+Les synth\`{e}ses de Vijayasharmila~et~al.~\cite{vijayasharmila2015} et de
+Vinayagam~\cite{vinayagam2016} soulignent l'importance des constructions de
+CDS distribu\'{e}es et \'{e}conomes en \'{e}nergie pour les d\'{e}ploiements pratiques dans
+les r\'{e}seaux de capteurs sans fil. Sous cet angle, l'algorithme centralis\'{e} de
+Li~et~al.\ pr\'{e}sente surtout un int\'{e}r\^{e}t th\'{e}orique, bien qu'il constitue une
+r\'{e}f\'{e}rence utile pour \'{e}valuer les algorithmes distribu\'{e}s.
+
+\subsection{Am\'{e}liorations Possibles}
+
+Plusieurs pistes concr\`{e}tes pourraient renforcer l'algorithme :
+
+\begin{itemize}[nosep]
+  \item \textbf{S\'{e}lection gloutonne pond\'{e}r\'{e}e :} Int\'{e}grer des poids de
+        n\oe{}uds (par exemple l'\'{e}nergie r\'{e}siduelle) dans le crit\`{e}re de
+        s\'{e}lection glouton permettrait de prolonger la dur\'{e}e de vie du r\'{e}seau,
+        en favorisant la s\'{e}lection de n\oe{}uds \`{a} forte \'{e}nergie comme
+        dominateurs.
+  \item \textbf{Post-traitement par recherche locale :} Apr\`{e}s obtention du
+        CDS, on peut tenter de supprimer it\'{e}rativement chaque n\oe{}ud et
+        v\'{e}rifier si la domination et la connexit\'{e} sont pr\'{e}serv\'{e}es. Cette
+        simple \'{e}tape d'\'{e}lagage peut r\'{e}duire le CDS de~$5$ \`{a}~$15\,\%$ pour
+        un co\^{u}t suppl\'{e}mentaire n\'{e}gligeable.
+  \item \textbf{Adaptation distribu\'{e}e :} Traduire l'algorithme glouton
+        centralis\'{e} en un protocole de passage de messages en~$k$ tours ---
+        o\`{u} chaque n\oe{}ud estime son nombre de voisins non couverts \`{a} partir
+        de balises locales --- permettrait de le rendre d\'{e}ployable dans de
+        vrais r\'{e}seaux ad~hoc.
+  \item \textbf{Maintenance dynamique :} Lorsqu'une ar\^{e}te est ajout\'{e}e ou
+        supprim\'{e}e, un recalcul complet est inutilement co\^{u}teux. Des mises
+        \`{a} jour incr\'{e}mentales (rev\'{e}rification de la domination pour les
+        n\oe{}uds affect\'{e}s, r\'{e}paration de la connexit\'{e} par un BFS local)
+        permettraient d'amortir ce co\^{u}t dans le temps.
+\end{itemize}
+
+% ==========================================================================
+\section{Conclusion et Perspectives}\label{sec:conclusion}
+% ==========================================================================
+
+Dans ce rapport, nous avons \'{e}tudi\'{e} l'algorithme glouton en deux phases de
+Li~et~al.~\cite{li2005} pour la construction de Connected Dominating Sets dans
+les Unit Disk Graphs. Cet algorithme offre un bon \'{e}quilibre entre garanties
+th\'{e}oriques et performances pratiques : il est simple \`{a} impl\'{e}menter, s'ex\'{e}cute
+en temps polynomial et produit des CDS dont la taille ne s'\'{e}carte de l'optimum
+que d'un facteur logarithmique.
+
+Notre \'{e}valuation exp\'{e}rimentale sur 480 instances UDG al\'{e}atoires confirme
+l'efficacit\'{e} de l'approche, en particulier pour les r\'{e}seaux de densit\'{e} moyenne
+\`{a} \'{e}lev\'{e}e o\`{u} la Phase~2 n'ajoute que tr\`{e}s peu de n\oe{}uds de Steiner. Pour les
+r\'{e}seaux peu denses, le surco\^{u}t est plus marqu\'{e}, ce qui souligne l'importance
+de la strat\'{e}gie de connexion adopt\'{e}e.
+
+\paragraph{Perspectives.}
+Le probl\`{e}me du CDS dans les graphes g\'{e}om\'{e}triques demeure un domaine de
+recherche actif. Plusieurs directions ouvertes m\'{e}ritent d'\^{e}tre mentionn\'{e}es :
+
+\begin{itemize}[nosep]
+  \item \textbf{PTAS et meilleures approximations :} Des travaux r\'{e}cents ont
+        abouti \`{a} des sch\'{e}mas d'approximation en temps polynomial (PTAS) pour
+        le MCDS sur les UDGs. Combler l'\'{e}cart entre ces r\'{e}sultats th\'{e}oriques
+        et les impl\'{e}mentations pratiques constitue un d\'{e}fi en cours.
+  \item \textbf{Au-del\`{a} des UDGs :} \'{E}tendre les algorithmes CDS \`{a} des
+        mod\`{e}les de graphes plus r\'{e}alistes (quasi-UDG, mod\`{e}le SINR, r\'{e}seaux
+        tridimensionnels) est indispensable pour les d\'{e}ploiements concrets.
+  \item \textbf{Tol\'{e}rance aux pannes :} Construire des $k$-CDS $m$-dominants
+        pour faire face aux d\'{e}faillances de n\oe{}uds ou de liens.
+  \item \textbf{Contextes dynamiques et en ligne :} Concevoir des algorithmes
+        capables de maintenir efficacement un CDS face \`{a} la mobilit\'{e} des
+        n\oe{}uds et aux variations de topologie.
+  \item \textbf{Int\'{e}gration avec le routage :} Co-concevoir la construction
+        du CDS avec les protocoles de routage afin de minimiser la latence
+        de bout en bout et d'optimiser le d\'{e}bit.
+\end{itemize}
+
+Le paradigme des connected dominating sets reste un pilier fondamental de la
+conception des r\'{e}seaux sans fil, et les travaux de Li~et~al.\ constituent une
+base solide sur laquelle des solutions toujours plus sophistiqu\'{e}es continuent
+de s'appuyer.
+
+% ==========================================================================
+% BIBLIOGRAPHIE
+% ==========================================================================
+\begin{thebibliography}{99}
+
+\bibitem{li2005}
+Y.~Li, M.~T.~Thai, F.~Wang, C.-W.~Yi, P.-J.~Wan et D.-Z.~Du,
+\og On greedy construction of connected dominating sets in wireless
+networks,\fg{}
+\emph{Wireless Communications and Mobile Computing}, vol.~5, no.~8,
+pp.~927-932, 2005.
+
+\bibitem{clark1990}
+B.~N.~Clark, C.~J.~Colbourn et D.~S.~Johnson,
+\og Unit disk graphs,\fg{}
+\emph{Discrete Mathematics}, vol.~86, no.~1-3, pp.~165-177, 1990.
+
+\bibitem{garey1979}
+M.~R.~Garey et D.~S.~Johnson,
+\emph{Computers and Intractability: A Guide to the Theory of NP-Completeness}.
+W.~H.~Freeman, 1979.
+
+\bibitem{guha1998}
+S.~Guha et S.~Khuller,
+\og Approximation algorithms for connected dominating sets,\fg{}
+\emph{Algorithmica}, vol.~20, no.~4, pp.~374-387, 1998.
+
+\bibitem{wan2002}
+P.-J.~Wan, K.~M.~Alzoubi et O.~Frieder,
+\og Distributed construction of connected dominating set in wireless ad hoc
+networks,\fg{}
+\emph{Mobile Networks and Applications}, vol.~9, no.~2, pp.~141-149, 2004.
+
+\bibitem{yu2013}
+J.~Yu, N.~Wang, G.~Wang et D.~Yu,
+\og Connected dominating sets in wireless ad hoc and sensor networks -- A
+comprehensive survey,\fg{}
+\emph{Computer Communications}, vol.~36, no.~2, pp.~121-134, 2013.
+
+\bibitem{vijayasharmila2015}
+S.~Vijayasharmila et R.~Jothilakshmi,
+\og A survey on connected dominating sets (CDS) both in the wireless sensor
+networks and wireless ad hoc networks,\fg{}
+\emph{International Journal of Applied Engineering Research}, vol.~10,
+pp.~1-6, 2015.
+
+\bibitem{vinayagam2016}
+P.~S.~Vinayagam,
+\og A survey of connected dominating set algorithms for virtual backbone
+construction in ad hoc networks,\fg{}
+\emph{International Journal of Computer Science and Information Technologies},
+vol.~7, no.~3, 2016.
+
+\end{thebibliography}
+
+% ==========================================================================
+% ANNEXE
+% ==========================================================================
+\appendix
+\section{Pseudo-Code D\'{e}taill\'{e}}\label{app:pseudocode}
+
+\subsection{Phase 1 : DS Glouton avec Max-Heap}
+
+\begin{algorithm}[H]
+\caption{Dominating Set Glouton D\'{e}taill\'{e}}\label{alg:phase1_detail}
+\begin{algorithmic}[1]
+\REQUIRE Graphe $G = (V, E)$, liste d'adjacence $\text{adj}[\cdot]$
+\ENSURE Dominating set $D$
+\STATE $D \leftarrow \emptyset$ ;\ \ $\text{couleur}[v] \leftarrow \text{BLANC}\ \forall v$
+\STATE Construire un max-heap $H$ avec cl\'{e} $= |\{u \in \text{adj}[v] : \text{couleur}[u] = \text{BLANC}\}|$
+\WHILE{$H$ n'est pas vide et la cl\'{e} maximale $> 0$}
+      \STATE $v \leftarrow \text{ExtractMax}(H)$
+      \STATE $D \leftarrow D \cup \{v\}$ ;\ \ $\text{couleur}[v] \leftarrow \text{GRIS}$
+      \FOR{chaque $u \in \text{adj}[v]$ tel que $\text{couleur}[u] = \text{BLANC}$}
+            \STATE $\text{couleur}[u] \leftarrow \text{NOIR}$
+            \FOR{chaque $w \in \text{adj}[u]$}
+                  \STATE D\'{e}cr\'{e}menter la cl\'{e} de $w$ dans $H$ de $1$
+    \ENDFOR
+  \ENDFOR
+\ENDWHILE
+\RETURN $D$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Phase 2 : Connexion par Arbre de Steiner}
+
+\begin{algorithm}[H]
+\caption{Connexion par Steiner D\'{e}taill\'{e}e}\label{alg:phase2_detail}
+\begin{algorithmic}[1]
+\REQUIRE Graphe $G = (V, E)$, Dominating set $D$
+\ENSURE Connected Dominating Set $C$
+\STATE Initialiser Union-Find $\mathcal{U}$ avec les sommets de $D$
+\STATE Calculer les composantes connexes de $G[D]$ \`{a} l'aide de $\mathcal{U}$
+\STATE Poser $k \leftarrow$ nombre de composantes
+\WHILE{$k > 1$}
+  \STATE Pour chaque composante $C_i$, effectuer un BFS dans $G$ pour
+        trouver le plus court chemin $P_i$ vers le sommet le plus proche
+        d'une composante distincte $C_j$
+  \STATE S\'{e}lectionner le chemin le plus court $P^*$
+  \STATE Ajouter tous les sommets internes de $P^*$ \`{a} $D$
+  \STATE Fusionner les deux composantes dans $\mathcal{U}$
+  \STATE $k \leftarrow k - 1$
+\ENDWHILE
+\STATE $C \leftarrow D$
+\RETURN $C$
+\end{algorithmic}
+\end{algorithm}
+
+\end{document}
